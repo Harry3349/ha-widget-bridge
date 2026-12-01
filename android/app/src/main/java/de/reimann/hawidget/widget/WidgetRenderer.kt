@@ -241,7 +241,8 @@ object WidgetRenderer {
             )
         }
 
-        views.setTextViewText(R.id.widget_updated, status ?: timeStamp())
+        // DIAGNOSE (temporär): zeigt die vom Launcher gemeldete Widget-Größe
+        views.setTextViewText(R.id.widget_updated, diagnosticSize(context, appWidgetId))
 
         // Buttons: entweder klassische Button-Zeilen oder das Zeilen-Layout
         val buttons = if (hasRows) emptyList() else snapshot?.buttons.orEmpty()
@@ -493,6 +494,16 @@ object WidgetRenderer {
         val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
         val widgetWidth = if (width > 0) width.toFloat() else DEFAULT_WIDGET_WIDTH_DP
         return (widgetWidth - ROOT_PADDING_DP * 2f).coerceAtLeast(80f)
+    }
+
+    /** DIAGNOSE (temporär): gemeldete Größe des Widgets als Kurztext. */
+    private fun diagnosticSize(context: Context, appWidgetId: Int): String {
+        val o = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+        fun v(key: String) = o?.getInt(key) ?: 0
+        return "b${v(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)}x" +
+            "${v(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)}" +
+            "•d${v(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)}x" +
+            v(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
     }
 
     /**
