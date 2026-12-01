@@ -9,7 +9,7 @@
         <item name="android:shadowColor">#FF000000</item>
         <item name="android:shadowDx">0</item>
         <item name="android:shadowDy">1</item>
-        <item name="android:shadowRadius">1.5</item>
+        <item name="android:shadowRadius">3</item>
     </style>
 
     <style name="WidgetRoot">

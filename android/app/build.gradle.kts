@@ -12,8 +12,8 @@ android {
         applicationId = "de.reimann.hawidget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "0.1.22"
+        versionCode = 23
+        versionName = "0.1.23"
         resourceConfigurations += listOf("de", "en")
     }
 
