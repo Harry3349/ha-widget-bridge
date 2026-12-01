@@ -648,7 +648,7 @@ object WidgetRenderer {
 
     /** Name in der ersten, Wert in der zweiten Zeile (Sensor mit „Wert unter dem Namen“). */
     private fun stackedHtml(label: String, item: RowItem): String =
-        "<font color='#B3FFFFFF'><small>${escape(label)}</small></font><br>" +
+        "<font color='#E6FFFFFF'><small>${escape(label)}</small></font><br>" +
             "<font color='${escape(item.color ?: "#FFFFFF")}'>${escape(item.text.orEmpty())}</font>"
 
     /** Texte aus Home Assistant vor der HTML-Ausgabe entschärfen. */

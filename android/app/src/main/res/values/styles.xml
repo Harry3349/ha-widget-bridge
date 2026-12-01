@@ -83,7 +83,7 @@
     <style name="WidgetButtonState" parent="WidgetShadow">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">#B3FFFFFF</item>
+        <item name="android:textColor">#E6FFFFFF</item>
         <item name="android:textSize">11sp</item>
     </style>
 
@@ -123,7 +123,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textColor">#B3FFFFFF</item>
+        <item name="android:textColor">#E6FFFFFF</item>
         <item name="android:textSize">11sp</item>
     </style>
 
@@ -197,7 +197,7 @@
         <item name="android:layout_marginRight">6dp</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textColor">#B3FFFFFF</item>
+        <item name="android:textColor">#E6FFFFFF</item>
         <item name="android:textSize">11sp</item>
     </style>
 
@@ -219,7 +219,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginLeft">6dp</item>
         <item name="android:singleLine">true</item>
-        <item name="android:textColor">#B3FFFFFF</item>
+        <item name="android:textColor">#E6FFFFFF</item>
         <item name="android:textSize">11sp</item>
     </style>
 
