@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.text.Html
+import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -46,6 +47,28 @@ object WidgetRenderer {
 
     /** Fallback, wenn der Launcher keine Größe liefert (Standardgröße 250 dp). */
     private const val DEFAULT_WIDGET_WIDTH_DP = 250f
+
+    /** Fallback für die Höhe, wenn der Launcher keine Größe liefert. */
+    private const val DEFAULT_WIDGET_HEIGHT_DP = 170f
+
+    /** Titelzeile (Name + Zeit) samt Abstand zur Zeilenfläche, in dp. */
+    private const val TITLE_BLOCK_DP = 18f
+
+    /** Abstand über der Zeilenfläche (`WidgetRowArea`). */
+    private const val AREA_MARGIN_DP = 6f
+
+    /** Zeile: Innenabstand der Zelle (2 dp oben + 2 dp unten) und Abstand darüber. */
+    private const val ROW_CELL_PADDING_DP = 4f
+    private const val ROW_MARGIN_DP = 1f
+
+    /** Kantenlänge der Symbole in einer Zeile (`WidgetRowIcon`). */
+    private const val ROW_ICON_DP = 16f
+
+    /** Sicherheitszuschlag auf die gemessene Zeilenhöhe. */
+    private const val LINE_HEIGHT_FACTOR = 1.05f
+
+    /** Kleiner wird die Schrift beim Anpassen nicht. */
+    private const val MIN_FIT_SCALE = 0.6f
 
     private val ROW_IDS = intArrayOf(
         R.id.btn_row_1, R.id.btn_row_2, R.id.btn_row_3,
@@ -205,6 +228,13 @@ object WidgetRenderer {
         val rows = snapshot?.rows.orEmpty()
         val hasRows = rows.any { it.items.isNotEmpty() }
 
+        // Wie viel Höhe gibt der Launcher dem Widget? Reicht sie nicht für alle
+        // Zeilen (HyperOS liefert z. B. nur die Mindesthöhe), werden die Schriften
+        // der Zeilen so weit verkleinert, bis der Inhalt hineinpasst.
+        val availableDp = (widgetHeightDp(context, appWidgetId) - ROOT_PADDING_DP * 2f -
+            TITLE_BLOCK_DP - AREA_MARGIN_DP).coerceAtLeast(24f)
+        val scale = if (hasRows) rowsFitScale(context, rows, availableDp) else 1f
+
         // Werte nur dann als Raster anordnen, wenn sie nicht aus einem
         // Jinja-Template stammen und tatsächlich nebeneinander sollen.
         val grid = !hasRows && values.isNotEmpty() &&
@@ -287,6 +317,7 @@ object WidgetRenderer {
                 rows = rows,
                 textColor = color(theme.textColor, Color.WHITE),
                 rowWidthDp = rowWidthDp(context, appWidgetId),
+                scale = scale,
                 pressFor = { key -> pressIntent(context, appWidgetId, key) },
             )
         }
@@ -311,6 +342,7 @@ object WidgetRenderer {
         rows: List<RowDef>,
         textColor: Int,
         rowWidthDp: Float,
+        scale: Float,
         pressFor: (String) -> PendingIntent,
     ) {
         for (line in 0 until MAX_ROW_LINES) {
@@ -360,7 +392,7 @@ object WidgetRenderer {
                     flexibleDp
                 }
 
-                renderRowItem(views, slot, item, textColor, widthDp, pressFor)
+                renderRowItem(views, slot, item, textColor, widthDp, scale, pressFor)
             }
         }
     }
@@ -371,6 +403,7 @@ object WidgetRenderer {
         item: RowItem,
         textColor: Int,
         widthDp: Float?,
+        scale: Float,
         pressFor: (String) -> PendingIntent,
     ) {
         val cellId = ROW_CELL_IDS[slot]
@@ -380,7 +413,7 @@ object WidgetRenderer {
         val titleId = ROW_TITLE_IDS[slot]
         val afterId = ROW_AFTER_IDS[slot]
 
-        val size = item.size.coerceIn(8f, 30f)
+        val size = (item.size * scale).coerceIn(8f, 30f)
         val smallSize = (size - 3f).coerceAtLeast(9f)
 
         views.setViewVisibility(cellId, View.VISIBLE)
@@ -504,6 +537,66 @@ object WidgetRenderer {
             "${v(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)}" +
             "•d${v(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)}x" +
             v(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+    }
+
+    /** Höhe, die der Launcher für das Widget meldet (dp, Hochformat). */
+    private fun widgetHeightDp(context: Context, appWidgetId: Int): Float {
+        val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+        val min = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) ?: 0
+        val max = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+        return when {
+            min > 0 -> min.toFloat()
+            max > 0 -> max.toFloat()
+            else -> DEFAULT_WIDGET_HEIGHT_DP
+        }
+    }
+
+    /**
+     * Höhe einer Textzeile in dp – gemessen mit denselben Schrift-Metriken, die
+     * das TextView verwendet (inkl. Systemschriftgröße und Font-Polsterung).
+     */
+    private fun textLineDp(context: Context, sizeSp: Float): Float {
+        val metrics = context.resources.displayMetrics
+        val paint = TextPaint()
+        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics)
+        val fm = paint.fontMetrics
+        return (fm.bottom - fm.top) / metrics.density * LINE_HEIGHT_FACTOR
+    }
+
+    /** Höhe einer Zeile in dp bei der angegebenen Verkleinerung. */
+    private fun rowHeightDp(context: Context, row: RowDef, scale: Float): Float {
+        var content = 0f
+        for (item in row.items) {
+            val size = (item.size * scale).coerceIn(8f, 30f)
+            val small = (size - 3f).coerceAtLeast(9f)
+            val own = when (item.type) {
+                "button" -> maxOf(textLineDp(context, size), ROW_ICON_DP)
+                "sensor" -> if (item.labelAbove && !item.label.isNullOrBlank()) {
+                    textLineDp(context, size) + textLineDp(context, small)
+                } else {
+                    textLineDp(context, size)
+                }
+
+                else -> textLineDp(context, size)
+            }
+            if (own > content) content = own
+        }
+        if (content <= 0f) return 0f
+        return content + ROW_CELL_PADDING_DP + ROW_MARGIN_DP
+    }
+
+    /**
+     * Faktor für die Schriften der Zeilen: 1, wenn alles in die Höhe passt,
+     * sonst schrittweise kleiner (bis [MIN_FIT_SCALE]).
+     */
+    private fun rowsFitScale(context: Context, rows: List<RowDef>, availableDp: Float): Float {
+        var scale = 1f
+        while (scale > MIN_FIT_SCALE) {
+            val used = rows.fold(0f) { sum, row -> sum + rowHeightDp(context, row, scale) }
+            if (used <= availableDp) return scale
+            scale -= 0.05f
+        }
+        return MIN_FIT_SCALE
     }
 
     /**
