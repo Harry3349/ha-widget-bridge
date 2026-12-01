@@ -67,6 +67,24 @@ fun WidgetEditorScreen(vm: MainViewModel, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
 
+        // Hintergrund: auf hellen Wallpapern sind die Schriften sonst schlecht
+        // zu lesen. „Leicht“/„Mittel“/„Dunkel“ legen einen dunklen Schleier
+        // hinter das Widget, „Transparent“ lässt das Wallpaper durch.
+        Text("Hintergrund", style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            BACKGROUND_PRESETS.forEach { (label, value) ->
+                FilterChip(
+                    selected = def.theme.background.equals(value, ignoreCase = true),
+                    onClick = {
+                        vm.updateEditor { current ->
+                            current.copy(theme = current.theme.copy(background = value))
+                        }
+                    },
+                    label = { Text(label) },
+                )
+            }
+        }
+
         HorizontalDivider()
 
         // --------------------------------------------------------------- Werte
@@ -231,6 +249,14 @@ fun WidgetEditorScreen(vm: MainViewModel, onBack: () -> Unit) {
 
 /** -1 steht für „neuer Eintrag“. */
 private const val NEW_ENTRY = -1
+
+/** Hintergrund-Stufen des Widgets (ARGB; 00 im Alphakanal = durchsichtig). */
+private val BACKGROUND_PRESETS = listOf(
+    "Transparent" to "#00000000",
+    "Leicht" to "#66000000",
+    "Mittel" to "#99000000",
+    "Dunkel" to "#CC000000",
+)
 
 @Composable
 internal fun ListRow(

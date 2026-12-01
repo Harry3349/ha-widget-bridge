@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!--
+      Lesbarkeit auf hellen Hintergründen (z. B. helle Stellen im Wallpaper):
+      jede Schrift bekommt einen dunklen Schatten. Alle Text-Stile erben davon.
+    -->
+    <style name="WidgetShadow">
+        <item name="android:shadowColor">#CC000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">3</item>
+    </style>
+
     <style name="WidgetRoot">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
@@ -9,7 +20,7 @@
         <item name="android:background">@color/widget_background</item>
     </style>
 
-    <style name="WidgetTitle">
+    <style name="WidgetTitle" parent="WidgetShadow">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -20,14 +31,14 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="WidgetUpdated">
+    <style name="WidgetUpdated" parent="WidgetShadow">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">#80FFFFFF</item>
         <item name="android:textSize">10sp</item>
     </style>
 
-    <style name="WidgetContent">
+    <style name="WidgetContent" parent="WidgetShadow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">4dp</item>
@@ -59,7 +70,7 @@
         <item name="android:src">@drawable/ic_power</item>
     </style>
 
-    <style name="WidgetButtonLabel">
+    <style name="WidgetButtonLabel" parent="WidgetShadow">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -69,7 +80,7 @@
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="WidgetButtonState">
+    <style name="WidgetButtonState" parent="WidgetShadow">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">#B3FFFFFF</item>
@@ -107,7 +118,7 @@
         <item name="android:layout_marginLeft">8dp</item>
     </style>
 
-    <style name="WidgetValueName">
+    <style name="WidgetValueName" parent="WidgetShadow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:singleLine">true</item>
@@ -116,7 +127,7 @@
         <item name="android:textSize">11sp</item>
     </style>
 
-    <style name="WidgetValueText">
+    <style name="WidgetValueText" parent="WidgetShadow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">2</item>
@@ -171,7 +182,7 @@
         <item name="android:visibility">gone</item>
     </style>
 
-    <style name="WidgetRowText">
+    <style name="WidgetRowText" parent="WidgetShadow">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">2</item>
@@ -180,7 +191,7 @@
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="WidgetRowLabel">
+    <style name="WidgetRowLabel" parent="WidgetShadow">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginRight">6dp</item>
@@ -193,7 +204,7 @@
     <!-- Beschriftung eines Buttons. Das Feld dehnt sich aus und schiebt damit
          das Symbol nach links und „An/Aus“ nach rechts; die Ausrichtung des
          Textes innerhalb des Feldes setzt die App zur Laufzeit. -->
-    <style name="WidgetRowTitle">
+    <style name="WidgetRowTitle" parent="WidgetShadow">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -203,7 +214,7 @@
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="WidgetRowState">
+    <style name="WidgetRowState" parent="WidgetShadow">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginLeft">6dp</item>
