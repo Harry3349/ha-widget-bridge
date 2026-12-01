@@ -208,7 +208,7 @@ object WidgetRenderer {
         val theme = snapshot?.theme ?: WidgetTheme()
 
         // Grundflächen und Texte
-        views.setInt(R.id.widget_root, "setBackgroundColor", color(theme.background, Color.TRANSPARENT))
+        applyBackground(views, theme.background)
         views.setTextColor(R.id.widget_title, color(theme.accent, Color.parseColor("#FF00E676")))
         views.setTextColor(R.id.widget_content, color(theme.textColor, Color.WHITE))
         views.setTextViewText(
@@ -692,6 +692,30 @@ object WidgetRenderer {
     private fun color(hex: String?, fallback: Int): Int {
         if (hex.isNullOrBlank()) return fallback
         return runCatching { Color.parseColor(hex) }.getOrDefault(fallback)
+    }
+
+    /**
+     * Hintergrund setzen. Für die drei Schleier-Stufen gibt es Drawables mit
+     * abgerundeten Ecken – RemoteViews kann den Eckenradius nicht einstellen,
+     * und der Launcher (HyperOS) rundet Widget-Hintergründe nicht selbst.
+     * Andere Farben werden flächig gesetzt.
+     */
+    private fun applyBackground(views: RemoteViews, background: String) {
+        val rounded = when (background.uppercase()) {
+            "#66000000" -> R.drawable.widget_bg_light
+            "#99000000" -> R.drawable.widget_bg_medium
+            "#CC000000" -> R.drawable.widget_bg_dark
+            else -> 0
+        }
+        if (rounded != 0) {
+            views.setInt(R.id.widget_root, "setBackgroundResource", rounded)
+        } else {
+            views.setInt(
+                R.id.widget_root,
+                "setBackgroundColor",
+                color(background, Color.TRANSPARENT),
+            )
+        }
     }
 
     private fun timeStamp(): String =
